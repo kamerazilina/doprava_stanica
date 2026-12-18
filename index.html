@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dopravná situácia - Živý pohľad</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    header {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 600; }
+    .badge {
+      background: #059669;
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .camera-box {
+      position: relative;
+      background: #000;
+      text-align: center;
+    }
+    .camera-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .info-bar {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      border-top: 1px solid #334155;
+    }
+    .note {
+      padding: 14px 20px;
+      background: #0f172a;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Dopravná situácia</h1>
+      <span class="badge">Obnovuje sa každú minútu</span>
+    </header>
+
+    <div class="camera-box">
+      <img id="cam" src="kamera.jpg" alt="Aktuálny záber z kamery">
+    </div>
+
+    <div class="info-bar">
+      <div>Posledná obnova: <strong id="last-update">--:--:--</strong></div>
+      <div>Ďalšia fotka o: <strong id="countdown">60</strong> s</div>
+    </div>
+
+    <div class="note">
+      <strong>Info k miestu:</strong> Sem môžeš dopísať lokalitu, smer pohľadu alebo upozornenie pre vodičov. Snímka sa automaticky obnovuje bez potreby obnovovať celú stránku.
+    </div>
+  </div>
+
+  <script>
+    let secondsLeft = 60;
+    const camImg = document.getElementById('cam');
+    const lastUpdateEl = document.getElementById('last-update');
+    const countdownEl = document.getElementById('countdown');
+
+    function updateTime() {
+      const now = new Date();
+      lastUpdateEl.textContent = now.toLocaleTimeString('sk-SK');
+    }
+
+    function refreshImage() {
+      camImg.src = 'kamera.jpg?t=' + Date.now();
+      updateTime();
+      secondsLeft = 60;
+    }
+
+    updateTime();
+    setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        refreshImage();
+      }
+      countdownEl.textContent = secondsLeft;
+    }, 1000);
+  </script>
+</body>
+</html>
