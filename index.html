@@ -1,122 +1,223 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dopravná situácia - Živý pohľad</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-    }
-    .container {
-      max-width: 900px;
-      width: 100%;
-      background: #1e293b;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-    header {
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-    }
-    header h1 { font-size: 1.2rem; font-weight: 600; }
-    .badge {
-      background: #059669;
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .camera-box {
-      position: relative;
-      background: #000;
-      text-align: center;
-    }
-    .camera-box img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .info-bar {
-      padding: 16px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      border-top: 1px solid #334155;
-    }
-    .note {
-      padding: 14px 20px;
-      background: #0f172a;
-      font-size: 0.85rem;
-      color: #94a3b8;
-      line-height: 1.5;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dopravná situácia - Živý pohľad</title>
+<meta name="description" content="Živá webkamera z autobusovej stanice v Žiline. Nová fotka každú minútu.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#dfe7f1;color:#0f172a;padding:16px}
+  .card{max-width:860px;margin:0 auto;border-radius:24px;overflow:hidden;background:#eef2f7;box-shadow:0 18px 45px rgba(15,23,42,.18)}
+  .hero{position:relative;background:#0f172a}
+  .hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,.55),transparent 38%,transparent 55%,rgba(2,6,23,.72));pointer-events:none}
+  .top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+  .brand{font-weight:800;letter-spacing:.14em;font-size:12px}
+  .live{background:#ef4444;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:6px 9px;border-radius:999px}
+  .live.off{background:#64748b}
+  .title{position:absolute;left:18px;right:18px;bottom:16px;color:#fff}
+  h1{font-size:clamp(28px,5vw,42px);font-weight:850;line-height:1.05;margin:0}
+  .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);padding:6px 9px;border-radius:999px;font-size:12px}
+  .progress{height:4px;background:rgba(255,255,255,.25)}
+  .progress i{display:block;height:100%;width:0;background:#ef4444;transition:width .25s linear}
+  .body{padding:16px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+  .stat{background:#fff;border-radius:16px;padding:12px 6px}
+  .stat small{display:block;font-size:11px;color:#64748b;font-weight:700;letter-spacing:.06em}
+  .stat b{display:block;font-weight:800;margin-top:4px}
+  .ok{color:#16a34a}.bad{color:#dc2626}
+  .actions{display:flex;gap:10px;margin-top:12px}
+  button{flex:1;background:#fff;color:#0f172a;border:1px solid #dbe3ee;border-radius:14px;padding:13px;font-weight:750;font-size:15px;cursor:pointer}
+  button.primary{flex:1.4;background:#0f172a;color:#fff;border:0;font-weight:800}
+  .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#64748b;font-size:12px;margin-top:14px}
+  .foot a{color:inherit}
+  @media(max-width:520px){body{padding:0}.card{border-radius:0;min-height:100dvh}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:14px}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Autobusová stanica Žilina</h1>
-      <span class="badge">(NAŽIVO)Obnovuje sa každú minútu</span>
-    </header>
-
-    <div class="camera-box">
-      <img id="cam" src="kamera.jpg" alt="Aktuálny záber z kamery">
+<main class="card" id="kamera-karta">
+  <section class="hero">
+    <img id="kamera-foto" alt="Autobusová stanica Žilina – aktuálna fotka z webkamery">
+    <div class="shade"></div>
+    <div class="top">
+      <div class="brand">ŽILINA&nbsp;·&nbsp;LIVE&nbsp;CAM</div>
+      <div class="live" id="live-odznak">● NAŽIVO</div>
     </div>
-
-    <div class="info-bar">
-      <div>Posledná obnova: <strong id="last-update">--:--:--</strong></div>
-      <div>Ďalšia fotka o: <strong id="countdown">60</strong> s</div>
+    <div class="title">
+      <h1>Autobusová<br>stanica Žilina</h1>
+      <div class="chips">
+        <span class="chip" id="datum-cas">—</span>
+        <span class="chip" id="odpocet">Načítavam fotku…</span>
+      </div>
     </div>
-
-    <div class="note">
-      <strong>Kontakt:</strong> kamera.zilina@gmail.com
+  </section>
+  <div class="progress"><i id="progress"></i></div>
+  <section class="body">
+    <div class="stats">
+      <div class="stat"><small>STAV</small><b id="stav" class="ok">Online</b></div>
+      <div class="stat"><small>OBNOVA</small><b>každú minútu</b></div>
+      <div class="stat"><small>POSLEDNÁ</small><b id="posledna-obnova">—</b></div>
     </div>
-  </div>
+    <div class="actions">
+      <button class="primary" id="cela-obrazovka" type="button">Zobraziť na celú obrazovku</button>
+      <button id="zdielat" type="button">Zdieľať</button>
+    </div>
+    <div class="foot">
+      <a href="mailto:kamera.zilina@gmail.com">kamera.zilina@gmail.com</a>
+      <span>Automatická obnova zapnutá</span>
+    </div>
+  </section>
+</main>
 
-  <script>
-    let secondsLeft = 60;
-    const camImg = document.getElementById('cam');
-    const lastUpdateEl = document.getElementById('last-update');
-    const countdownEl = document.getElementById('countdown');
+<script>
+"use strict";
+/* ============================================================
+   NASTAVENIE – stačí prepísať adresu fotky:
+   ============================================================ */
+const IMAGE_URL = "kamera.jpg";  // fotka v tom istom repozitári ako táto stránka
+const INTERVAL_MS = 60_000;      // nová fotka každú minútu
+const BUFFER_MS = 10_000;         // rezerva na nahratie fotky na server
+const RETRY_MS = 5_000;          // ak nová fotka ešte nie je vonku
+const STALE_MS = 3 * 60_000;     // po 3 min bez novej fotky = offline
 
-    function updateTime() {
-      const now = new Date();
-      lastUpdateEl.textContent = now.toLocaleTimeString('sk-SK');
+const imgEl = document.getElementById("kamera-foto");
+const countdownEl = document.getElementById("odpocet");
+const lastEl = document.getElementById("posledna-obnova");
+const clockEl = document.getElementById("datum-cas");
+const statusEl = document.getElementById("stav");
+const liveEl = document.getElementById("live-odznak");
+const progressEl = document.getElementById("progress");
+
+let nextUpdateAt = null;
+let cycleStartedAt = null;
+let lastModifiedAt = null;
+let checking = false;
+let lastCheckAt = 0;
+
+const timeFmt = new Intl.DateTimeFormat("sk-SK",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const clockFmt = new Intl.DateTimeFormat("sk-SK",{weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+
+function setStatus(online){
+  statusEl.textContent = online ? "Online" : "Offline";
+  statusEl.className = online ? "ok" : "bad";
+  liveEl.textContent = online ? "● NAŽIVO" : "● OFFLINE";
+  liveEl.classList.toggle("off", !online);
+}
+
+/* Novú fotku najprv načítame bokom a vymeníme až hotovú,
+   takže na stránke nikdy neblikne prázdny obrázok. */
+function loadImage(){
+  const probe = new Image();
+  probe.onload = () => { imgEl.src = probe.src; setStatus(true); };
+  probe.onerror = () => setStatus(false);
+  probe.src = IMAGE_URL + (IMAGE_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+}
+
+/* Kľúč opravy: odpočet sa počíta od skutočného času poslednej
+   fotky (hlavička Last-Modified), nie od načítania stránky.
+   Refresh stránky ho preto neresetuje a všetci návštevníci
+   vidia rovnaký odpočet. */
+async function fetchLastModified(){
+  try{
+    const res = await fetch(IMAGE_URL,{method:"HEAD",cache:"no-store"});
+    const header = res.headers.get("Last-Modified");
+    if(header){
+      const t = new Date(header).getTime();
+      if(!Number.isNaN(t)) return t;
     }
+  }catch(e){ /* server nemusí HEAD podporovať – použije sa záloha */ }
+  return null;
+}
 
-    function refreshImage() {
-      camImg.src = 'kamera.jpg?t=' + Date.now();
-      updateTime();
-      secondsLeft = 60;
-    }
+async function syncFromServer(){
+  if(checking) return;
+  checking = true;
+  lastCheckAt = Date.now();
+  try{
+    const modified = await fetchLastModified();
+    const now = Date.now();
 
-    updateTime();
-    setInterval(() => {
-      secondsLeft--;
-      if (secondsLeft <= 0) {
-        refreshImage();
+    if(modified){
+      const isNew = lastModifiedAt === null || modified > lastModifiedAt;
+      lastModifiedAt = modified;
+      lastEl.textContent = timeFmt.format(modified);
+      if(isNew) loadImage();
+      setStatus(now - modified < STALE_MS);
+
+      nextUpdateAt = modified + INTERVAL_MS + BUFFER_MS;
+      cycleStartedAt = modified;
+      if(nextUpdateAt <= now){
+        /* Čas ďalšej fotky už prešiel, ale server má stále starú:
+           neresetovať na 60 s, len skúsiť znova o pár sekúnd. */
+        nextUpdateAt = now + RETRY_MS;
+        cycleStartedAt = now;
+        countdownEl.textContent = "Čakám na novú fotku…";
+      }else if(countdownEl.textContent.startsWith("Čakám")){
+        countdownEl.textContent = "Nová fotka o 60 s";
       }
-      countdownEl.textContent = secondsLeft;
-    }, 1000);
-  </script>
-  <script data-goatcounter="https://kamera2026.goatcounter.com/count"
+    }else{
+      /* Záloha bez Last-Modified: odpočet zarovnaný na hranicu
+         minúty. Tiež odolné voči refreshu. */
+      if(lastModifiedAt === null) loadImage();
+      const d = new Date(now);
+      nextUpdateAt = now + (60 - d.getSeconds())*1000 - d.getMilliseconds() + BUFFER_MS;
+      cycleStartedAt = nextUpdateAt - INTERVAL_MS;
+      lastEl.textContent = timeFmt.format(now);
+    }
+  }finally{
+    checking = false;
+  }
+}
+
+function tick(){
+  clockEl.textContent = clockFmt.format(new Date());
+  if(!nextUpdateAt) return;
+  const now = Date.now();
+  const remaining = Math.ceil((nextUpdateAt - now)/1000);
+  if(remaining <= 0){
+    nextUpdateAt = null; /* zabráni opakovanému spúšťaniu */
+    syncFromServer();
+    return;
+  }
+  if(remaining <= 20 && now - lastCheckAt >= 5_000) syncFromServer();
+  if(!countdownEl.textContent.startsWith("Čakám"))
+    countdownEl.textContent = "Nová fotka o " + Math.min(60, remaining) + " s";
+  if(cycleStartedAt && nextUpdateAt > cycleStartedAt){
+    const pct = Math.min(100, Math.max(0,(now-cycleStartedAt)/(nextUpdateAt-cycleStartedAt)*100));
+    progressEl.style.width = pct + "%";
+  }
+}
+
+/* Mobil často pozastaví časovače na pozadí – po návrate hneď prepočítať. */
+document.addEventListener("visibilitychange",() => {
+  if(!document.hidden){ tick(); if(nextUpdateAt && nextUpdateAt <= Date.now()) syncFromServer(); }
+});
+
+document.getElementById("cela-obrazovka").addEventListener("click",() => {
+  const card = document.getElementById("kamera-karta");
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(card.requestFullscreen) card.requestFullscreen();
+});
+
+document.getElementById("zdielat").addEventListener("click",async (e) => {
+  const data = {title:document.title, text:"Živá webkamera – Autobusová stanica Žilina", url:location.href};
+  try{
+    if(navigator.share) await navigator.share(data);
+    else{
+      await navigator.clipboard.writeText(location.href);
+      e.currentTarget.textContent = "Odkaz skopírovaný ✓";
+      setTimeout(() => e.currentTarget.textContent = "Zdieľať", 2000);
+    }
+  }catch(err){ /* používateľ zdieľanie zrušil */ }
+});
+
+syncFromServer();
+setInterval(tick,250);
+tick();
+</script>
+<script data-goatcounter="https://kamera2026.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
